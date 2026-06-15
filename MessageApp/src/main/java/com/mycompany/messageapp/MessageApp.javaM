@@ -1,0 +1,270 @@
+import java.util.*;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+
+public class MessageApp {
+
+
+    static List<String[]> sentMessages      = new ArrayList<>(); // {recipient/developer, message, messageID, hash}
+    static List<String[]> disregardedMessages = new ArrayList<>();
+    static List<String[]> storedMessages    = new ArrayList<>();
+    static List<String>   messageHashes     = new ArrayList<>();
+    static List<String>   messageIDs        = new ArrayList<>();
+
+    static int messageCounter = 1;
+    static Scanner sc = new Scanner(System.in);
+
+   
+    public static void main(String[] args) {
+        System.out.println("   Welcome to the Messaging Application ");
+
+        boolean running = true;
+        while (running) {
+            System.out.println(" MAIN MENU ");
+            System.out.println("1. Send / Add Message");
+            System.out.println("2. Show Sent Messages");
+            System.out.println("3. Show Disregarded Messages");
+            System.out.println("4. Stored Messages");
+            System.out.println("5. Populate Test Data");
+            System.out.println("0. Exit");
+            System.out.print("Choose an option: ");
+
+            String choice = sc.nextLine().trim();
+            switch (choice) {
+                case "1": addMessage();          ;
+                case "2": showSentMessages();    ;
+                case "3": showDisregarded();     ;
+                case "4": storedMenu();          ;
+                case "5": populateTestData();    ;
+                case "0": running = false;
+                          System.out.println("Goodbye!");
+                default:  System.out.println("Invalid option. Try again.");
+            }
+        }
+    
+
+    
+    static void addMessage() {
+        System.out.println("Add New Message ");
+        System.out.print("Enter recipient number (or developer cell for Sent): ");
+        String recipient = sc.nextLine();
+
+        System.out.print("Enter message: ");
+        String message = sc.nextLine().trim();
+
+        System.out.print("Flag (Sent / Stored / Disregard): ");
+        String flag = sc.nextLine().trim();
+
+        String msgID   = generateMessageID();
+        String msgHash = generateHash(message);
+
+        messageIDs.add(msgID);
+        messageHashes.add(msgHash);
+
+        String[] entry = {recipient, message, msgID, msgHash};
+
+        switch (flag.toLowerCase()) {
+            case "sent":
+                sentMessages.add(entry);
+                System.out.println("Message sent! ID: " + msgID + " | Hash: " + msgHash);
+             
+            case "stored":
+                storedMessages.add(entry);
+                System.out.println("Message stored! ID: " + msgID + " | Hash: " + msgHash);
+               
+            case "disregard":
+                disregardedMessages.add(entry);
+                System.out.println("Message disregarded. ID: " + msgID + " | Hash: " + msgHash);
+               
+            default:
+                System.out.println("Unknown flag. Message not saved.");
+        }
+        messageCounter++;
+    }
+
+    
+    static void populateTestData() {
+        messageCounter = 1;
+        sentMessages.clear();
+        disregardedMessages.clear();
+        storedMessages.clear();
+        messageHashes.clear();
+        messageIDs.clear();
+
+        // Message 1 – Sent
+        addEntry("+27834557896", "Did you get the cake?", "sent");
+        // Message 2 – Stored
+        addEntry("+27838884567", "Where are you? You are late! I have asked you to be on time.", "stored");
+        // Message 3 – Disregard
+        addEntry("+27834484567", "Yohoooo, I am at your gate.", "disregard");
+        // Message 4 – Sent (developer cell)
+        addEntry("0838884567", "It is dinner time!", "sent");
+        // Message 5 – Stored
+        addEntry("+27838884567", "Ok, I am leaving without you.", "stored");
+
+        System.out.println("Test data loaded successfully! (5 messages added)");
+    }
+
+    static void addEntry(String recipient, String message, String flag) {
+        String msgID   = generateMessageID();
+        String msgHash = generateHash(message);
+        messageIDs.add(msgID);
+        messageHashes.add(msgHash);
+        String[] entry = {recipient, message, msgID, msgHash};
+        switch (flag) {
+            case "sent":      sentMessages.add(entry)       ;
+            case "stored":    storedMessages.add(entry)   ;
+            case "disregard": disregardedMessages.add(entry) ;
+        }
+        messageCounter++;
+    }
+      static void showDisregarded() {
+        System.out.println("\n--- Sent Messages ---");
+        if (sentMessages.isEmpty()) {
+            System.out.println("No sent messages.");
+            return;
+        }
+        for (String[] m : sentMessages) {
+            System.out.println("Recipient/Developer: " + m[0]);
+            System.out.println("Message  : " + m[1]);
+            System.out.println("ID       : " + m[2]);
+            System.out.println("Hash     : " + m[3]);
+            System.out.println("-----------------------------");
+        }
+    }
+
+    
+    static void showDisregarded() {
+        System.out.println("\n--- Disregarded Messages ---");
+        if (disregardedMessages.isEmpty()) {
+            System.out.println("No disregarded messages.");
+            return;
+        }
+        for (String[] m : disregardedMessages) {
+            System.out.println("Recipient: " + m[0] + " | Message: " + m[1]);
+        }
+    }
+
+
+    static void storedMenu() {
+        boolean back = false;
+        while (!back) {
+            System.out.println(" STORED MESSAGES MENU ");
+            System.out.println("a. Display sender and recipient of all stored messages");
+            System.out.println("b. Display the longest stored message");
+            System.out.println("c. Search for a message ID");
+            System.out.println("d. Search messages for a particular recipient");
+            System.out.println("e. Delete a message using message hash");
+            System.out.println("f. Display full report");
+            System.out.println("0. Back to Main Menu");
+            System.out.print("Choose: ");
+
+        
+
+   
+        if (storedMessages.isEmpty()) {
+            System.out.println("No stored messages.");
+            return;
+        }
+        for (String[] m : storedMessages) {
+            System.out.println("Recipient : " + m[0]);
+            System.out.println("Message   : " + m[1]);
+            Syste
+    
+    static void displayLongestStored() {
+        System.out.println("\n--- Longest Stored Message ---");
+        if (storedMessages.isEmpty()) {
+            System.out.println("No stored messages.");
+            return;
+        }
+        String[] longest = storedMessages.get(0);
+        for (String[] m : storedMessages) {
+            if (m[1].length() > longest[1].length()) {
+                longest = m;
+            }
+        }
+        System.out.println("Recipient : " + longest[0]);
+        System.out.println("Message   : " + longest[1]);
+        System.out.println("ID        : " + longest[2]);
+    }
+
+   
+
+        boolean found = false;
+        List<List<String[]>> allLists = Arrays.asList(sentMessages, storedMessages, disregardedMessages);
+        for (List<String[]> list : allLists) {
+            for (String[] m : list) {
+                if (m[2].equalsIgnoreCase(searchID)) {
+                    System.out.println("Recipient : " + m[0]);
+                    System.out.println("Message   : " + m[1]);
+                    found = true;
+                }
+            }
+        }
+        if (!found) System.out.println("No message found with ID: " + searchID);
+    }
+
+    // d. Search all messages (sent + stored) for a particular recipient
+    static void searchByRecipient() {
+        System.out.print("Enter recipient number to search: ");
+        String searchRecipient = sc.nextLine().trim();
+
+        boolean found = false;
+        List<List<String[]>> allLists = Arrays.asList(sentMessages, storedMessages);
+        for (List<String[]> list : allLists) {
+            for (String[] m : list) {
+                if (m[0].equalsIgnoreCase(searchRecipient)) {
+                    System.out.println("Message: " + m[1]);
+                    found = true;
+                }
+            }
+        }
+        if (!found) System.out.println("No messages found for recipient: " + searchRecipient);
+    }
+
+    // e. Delete a stored message using message hash
+    static void deleteByHash() {
+        System.out.print("Enter message hash to delete: ");
+        String hashInput = sc.nextLine().trim();
+
+        boolean found = false;
+        // Search across all arrays
+        List<List<String[]>> allLists = Arrays.asList(sentMessages, storedMessages, disregardedMessages);
+        for (List<String[]> list : allLists) {
+            Iterator<String[]> iter = list.iterator();
+            while (iter.hasNext()) {
+                String[] m = iter.next();
+                if (m[3].equalsIgnoreCase(hashInput)) {
+                    System.out.println("Message: \"" + m[1] + "\" successfully deleted.");
+                    iter.remove();
+                    messageHashes.remove(hashInput);
+                    found = true;
+                }
+            }
+        }
+        if (!found) System.out.println("No message found with hash: " + hashInput);
+    }
+
+    // f. Display full report of ALL messages
+    static void displayReport() {
+        System.out.println("\n========== FULL REPORT ==========");
+        System.out.printf("%-15s %-20s %-12s %s%n", "Flag", "Recipient", "MessageID", "Message");
+        System.out.println("------");
+
+        for (String[] m : sentMessages) {
+            System.out.printf("%-15s %-20s %-12s %s%n", "Sent", m[0], m[2], m[1]);
+        }
+        for (String[] m : storedMessages) {
+            System.out.printf("%-15s %-20s %-12s %s%n", "Stored", m[0], m[2], m[1]);
+        }
+        for (String[] m : disregardedMessages) {
+            System.out.printf("%-15s %-20s %-12s %s%n", "Disregarded", m[0], m[2], m[1]);
+        }
+        System.out.println("=================================");
+        System.out.println("Total Sent       : " + sentMessages.size());
+        System.out.println("Total Stored     : " + storedMessages.size());
+        System.out.println("Total Disregarded: " + disregardedMessages.size());
+ 
+        }
+    }
+}
